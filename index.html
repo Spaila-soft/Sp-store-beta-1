@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1f51ff"/>
+  <meta name="description" content="SP-Store - Download Apps & More. A cutting-edge application distribution platform by Spaila Soft"/>
+  <link rel="manifest" href="manifest.json" />
+  <title>SP-Store</title>
+  <link rel="icon" type="image/png" href="icons/app.logo.png">
+  <link rel="apple-touch-icon" href="icons/app.logo.png">
+  <title>SP-Store</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body { 
+      font-family: 'Segoe UI', sans-serif; 
+      background: linear-gradient(120deg, #f0f0f0 60%, #e0e7ff 100%); 
+      margin: 0; 
+      padding: 0; 
+      transition: background 0.5s; 
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    
+    /* Header Styles */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: white;
+      box-shadow: 0 2px 8px rgba(31,81,255,0.1);
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    
+    .app-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      background: linear-gradient(90deg, #1f51ff, #03e2ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .main-content {
+      padding: 1rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .search-bar-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0 1rem;
+    }
+
+    .filter-btn {
+      background: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(31,81,255,0.1);
+      color: #1f51ff;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover {
+      background: #f0f4ff;
+      transform: scale(1.05);
+    }
+
+    .filter-btn.active {
+      background: #1f51ff;
+      color: white;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex-grow: 1;
+    }
+
+    #searchInput {
+      display: block;
+      width: 100%;
+      padding: 0.75rem 2.5rem;
+      font-size: 16px;
+      border-radius: 30px;
+      border: 2px solid transparent;
+      background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #1f51ff, #03e2ff) border-box;
+      box-shadow: 0 4px 18px rgba(31,81,255,0.10), 0 1.5px 0.5px #1f51ff11;
+      outline: none;
+      transition: box-shadow 0.3s, border-color 0.3s;
+      color: #222;
+    }
+    #searchInput:focus {
+      box-shadow: 0 0 0 3px #1f51ff44, 0 4px 18px rgba(31,81,255,0.10);
+      border-color: #1f51ff;
+    }
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.3rem;
+      color: #1f51ff;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+    .search-clear {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      color: #888;
+      background: none;
+      border: none;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      z-index: 2;
+    }
+    .search-clear:hover { opacity: 1; color: #1f51ff; }
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+      gap: 1.5rem; 
+      width: 100%;
+      padding: 1rem;
+      margin: 0 auto;
+      max-width: 1400px;
+    }
+    
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+        padding: 0.5rem;
+      }
+    }
+    
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      }
+    }
+    
+    .card { 
+      background: white; 
+      padding: 1rem; 
+      border-radius: 18px; 
+      box-shadow: 0 4px 18px rgba(31,81,255,0.10); 
+      cursor: pointer; 
+      position: relative; 
+      transition: transform 0.2s, box-shadow 0.2s; 
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .card .rate-bar-container { margin: 10px 0 0 0; }
+    .card .category-tag { position: absolute; top: 10px; left: 10px; }
+    .rate-bar-bg { width: 100%; height: 14px; background: #e0e7ff; border-radius: 8px; overflow: hidden; position: relative; }
+    .rate-bar { height: 100%; background: linear-gradient(90deg, #1f51ff, #03e2ff); border-radius: 8px; transition: width 0.7s cubic-bezier(.4,2,.6,1); }
+    .rate-label { font-size: 13px; color: #1f51ff; margin-left: 6px; }
+    .rate-btns { margin-top: 6px; }
+    .rate-btn { background: #1f51ff; color: #fff; border: none; border-radius: 6px; padding: 2px 10px; margin-right: 6px; font-size: 13px; cursor: pointer; transition: background 0.2s; }
+    .rate-btn:disabled { background: #aaa; cursor: not-allowed; }
+    .perfect-tick { display: inline-block; margin-left: 8px; vertical-align: middle; animation: tickpop 1s infinite alternate; }
+    @keyframes tickpop { 0% { transform: scale(1); filter: drop-shadow(0 0 0 #03e2ff); } 100% { transform: scale(1.2); filter: drop-shadow(0 0 8px #03e2ff); } }
+    .grid-layout-toggle { display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 10px; }
+    .grid-layout-toggle button { background: #e0e7ff; color: #1f51ff; border: none; border-radius: 8px; padding: 6px 14px; font-size: 15px; cursor: pointer; transition: background 0.2s; }
+    .grid-layout-toggle button.active { background: #1f51ff; color: #fff; }
+    .card:hover { transform: translateY(-6px) scale(1.03); box-shadow: 0 8px 32px rgba(31,81,255,0.18); }
+    .card img.icon { width: 64px; height: 64px; border-radius: 16px; border: 2px solid #1f51ff22; background: #f0f4ff; }
+    .card h2 { margin: 0.5rem 0 0.25rem; font-size: 1.3rem; }
+    .card p { margin: 0 0 0.5rem; color: #555; }
+    .card .tag { display: inline-block; background: #e0e7ff; color: #1f51ff; border-radius: 6px; padding: 2px 8px; font-size: 12px; margin-right: 4px; margin-bottom: 2px; }
+    .card .fav-btn { position: absolute; top: 10px; right: 10px; background: #fff; border: none; border-radius: 50%; width: 32px; height: 32px; box-shadow: 0 2px 8px #1f51ff22; cursor: pointer; font-size: 18px; color: #ffb300; transition: background 0.2s; }
+    .card .fav-btn.faved { color: #ff5252; }
+    .screenshots img { height: 120px; border-radius: 8px; margin-right: 5px; }
+    .visit-btn { display: inline-block; margin-top: 0.5rem; background: linear-gradient(90deg, #1f51ff, #03e2ff); color: white; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: bold; box-shadow: 0 2px 8px #1f51ff22; transition: background 0.2s; }
+    .visit-btn:hover { background: linear-gradient(90deg, #03e2ff, #1f51ff); }
+    /* Modal styles */
+    .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000; }
+    #modal, #aboutModal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000; }
+    .modal-content, #modalContent { background: white; padding: 20px; border-radius: 18px; width: 90%; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 8px 32px #1f51ff22; }
+    .close-btn, #modalClose { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #1f51ff; }
+    body.dark .modal-content { background: #23272f; color: #fff; }
+    #aboutBtn:hover { transform: translateY(-2px); }
+    #modalContent { background: white; padding: 20px; border-radius: 18px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 8px 32px #1f51ff22; }
+    #modalClose { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #1f51ff; }
+    #modalContent img.icon { width: 80px; height: 80px; border-radius: 16px; margin-bottom: 10px; border: 2px solid #1f51ff22; background: #f0f4ff; }
+    #modalContent .screenshots img { height: 150px; margin-right: 8px; }
+    #modalContent p { margin: 0.3rem 0; }
+    /* Toast notification */
+    #toast { display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#1f51ff; color:#fff; padding:14px 32px; border-radius:8px; font-size:1.1rem; z-index:2000; box-shadow:0 2px 12px #1f51ff44; }
+    /* Theme toggle */
+    .theme-toggle { position:static; top:20px; right:20px; z-index:1100; background:#fff; color:#1f51ff; border:none; border-radius:20px; padding:8px 18px; font-size:16px; font-weight:bold; box-shadow:0 2px 8px #1f51ff22; cursor:pointer; transition:background 0.2s; }
+    .theme-toggle.dark { background:#1f51ff; color:#fff; }
+    body.dark { background:linear-gradient(120deg,#23272f 60%,#1f51ff 100%); color:#fff; }
+    body.dark .card, body.dark #modalContent { background:#23272f; color:#fff; }
+    body.dark .card .tag { background:#1f51ff33; color:#fff; }
+    body.dark .visit-btn { background:linear-gradient(90deg,#03e2ff,#1f51ff); }
+    body.dark .theme-toggle { background:#1f51ff; color:#fff; }
+    
+    /* Footer styles */
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      padding: 1rem;
+      border-top: 1px solid rgba(31,81,255,0.1);
+    }
+    .company-logo {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 0.5rem;
+    }
+    .company-info {
+      font-size: 0.9rem;
+      color: #666;
+    }
+    body.dark .company-info {
+      color: #aaa;
+    }
+    .app-favicon {
+      width: 32px;
+      height: 32px;
+      vertical-align: middle;
+      margin-right: 8px;
+      border-radius: 8px;
+    }
+    .category-filter {
+      padding: 8px 15px;
+      border-radius: 15px;
+      border: 2px solid transparent;
+      background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #1f51ff, #03e2ff) border-box;
+      color: #1f51ff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .category-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      background: linear-gradient(90deg, #1f51ff, #03e2ff);
+      color: white;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+    .category-dropdown {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.95);
+      background: white;
+      border-radius: 12px;
+      width: 250px;
+      max-height: 400px;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px rgba(31,81,255,0.2);
+      z-index: 9999;
+      transition: all 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(31,81,255,0.1);
+    }
+
+    .category-dropdown.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Loading Animation */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+      width: 100%;
+      grid-column: 1 / -1;
+    }
+
+    .loading-icon {
+      width: 120px;
+      height: 120px;
+      position: relative;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .loading-circle {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      border-top-color: #1f51ff;
+      border-right-color: #03e2ff;
+      animation: spin 1.5s linear infinite;
+    }
+
+    .loading-inner {
+      position: absolute;
+      width: 70%;
+      height: 70%;
+      top: 15%;
+      left: 15%;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(31,81,255,0.1);
+    }
+
+    .loading-app {
+      width: 40%;
+      height: 40%;
+      background: #1f51ff;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loading-app::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: shine 2s linear infinite;
+    }
+
+    .loading-dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .loading-dot {
+      width: 8px;
+      height: 8px;
+      background: #1f51ff;
+      border-radius: 50%;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes shine {
+      0% { transform: rotate(0) translate(-100%, -100%); }
+      100% { transform: rotate(0) translate(100%, 100%); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.8); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    body.dark .loading-inner {
+      background: #23272f;
+    }
+
+    body.dark .loading-app {
+      background: #03e2ff;
+    }
+
+    .category-list {
+      padding: 0.5rem;
+    }
+
+    .category-item {
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+      color: #333;
+    }
+
+    .category-item:hover {
+      background: #f0f4ff;
+      color: #1f51ff;
+    }
+
+    .category-item.selected {
+      background: #1f51ff;
+      color: white;
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 640px) {
+      .app-header {
+        padding: 0.5rem;
+      }
+
+      .app-title {
+        font-size: 1rem;
+      }
+
+      .search-bar-container {
+        padding: 0 0.5rem;
+      }
+
+      #searchInput {
+        font-size: 14px;
+        padding: 0.6rem 2rem;
+      }
+
+      .category-dropdown {
+        width: calc(100vw - 2rem);
+        left: 1rem;
+      }
+
+      .grid-layout-toggle {
+        display: none;
+      }
+
+      .modal-content {
+        width: 95%;
+        padding: 1rem;
+      }
+    }
+
+    /* Tablet Responsiveness */
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .search-bar-container {
+        max-width: 90%;
+      }
+
+      .category-dropdown {
+        width: 300px;
+      }
+    }
+
+    /* Static About Button */
+    #aboutBtn {
+      position: sticky;
+      top: 20px;
+      margin-right: 1rem;
+      z-index: 1000;
+    }
+  </style>
+  <link rel="icon" type="image/png" href="icons/app.logo.png">
+  <link rel="apple-touch-icon" href="icons/app.logo.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+</head>
+<body>
+  <header class="app-header">
+    <a href="#" class="app-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+      </svg>
+      <span class="app-title">SP-Store</span>
+    </a>
+    <button class="theme-toggle" id="themeToggle">🌙 Dark</button>
+  </header>
+
+  <div class="main-content">
+    <div class="search-bar-container">
+      <button id="filterBtn" class="filter-btn" title="Filter by category">
+        <span class="material-icons">filter_list</span>
+      </button>
+      <div class="search-wrapper">
+        <span class="material-icons search-icon" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);">search</span>
+        <input type="text" id="searchInput" placeholder="Search by name, developer, or category...">
+        <button class="search-clear" id="clearSearch" title="Clear" style="display:none;">✖</button>
+      </div>
+    </div>
+
+    <!-- Category Dropdown -->
+    <div id="categoryDropdown" class="category-dropdown" style="display: none;">
+      <div class="category-list">
+        <div class="category-item" data-value="">All Categories</div>
+        <div class="category-item" data-value="Games">Games</div>
+        <div class="category-item" data-value="Productivity">Productivity</div>
+        <div class="category-item" data-value="Education">Education</div>
+        <div class="category-item" data-value="Business">Business</div>
+        <div class="category-item" data-value="Social">Social & Communication</div>
+        <div class="category-item" data-value="Entertainment">Entertainment</div>
+        <div class="category-item" data-value="Utility">Utilities</div>
+        <div class="category-item" data-value="Development">Development Tools</div>
+        <div class="category-item" data-value="Graphics">Graphics & Design</div>
+        <div class="category-item" data-value="Music">Music & Audio</div>
+        <div class="category-item" data-value="Photography">Photography</div>
+        <div class="category-item" data-value="Health">Health & Fitness</div>
+        <div class="category-item" data-value="Finance">Finance</div>
+        <div class="category-item" data-value="Security">Security & Privacy</div>
+        <div class="category-item" data-value="Lifestyle">Lifestyle</div>
+      </div>
+    </div>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <button id="aboutBtn" class="theme-toggle" style="margin-right: 1rem;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px;">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+      </svg>
+      About SP-Store
+    </button>
+    <div class="grid-layout-toggle">
+      <button id="gridCols2">2 Columns</button>
+      <button id="gridCols3" class="active">3 Columns</button>
+      <button id="gridCols4">4 Columns</button>
+      <button id="sortNew">Newest</button>
+      <button id="sortTop">Top Rated</button>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="aboutModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 700px;">
+      <span class="close-btn" onclick="document.getElementById('aboutModal').style.display='none'">&times;</span>
+      <h2 style="color: #1f51ff; margin-bottom: 1.5rem;">About SP-Store</h2>
+
+      <div style="margin-bottom: 2rem; text-align: center;">
+        <img src="spaila-soft-logo.png" alt="Spaila Soft Logo" style="width: 96px; height: 96px; margin-bottom: 1rem;">
+        <h3 style="color: #1f51ff;">Founder & Leadership</h3>
+        <p><strong>Founder & CEO:</strong> Mr GA CHUME</p>
+        <p><strong>Company:</strong> Spaila Soft</p>
+        <p><strong>Location:</strong> South Africa</p>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="color: #1f51ff;">About SP-Store</h3>
+        <p>SP-Store is a cutting-edge application distribution platform developed by Spaila Soft, dedicated to bringing innovative software solutions to users worldwide. Our platform serves as a bridge between developers and users, offering a secure and user-friendly environment for discovering and downloading applications.</p>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="color: #1f51ff;">Key Benefits</h3>
+        <ul style="list-style-type: none; padding: 0;">
+          <li style="margin-bottom: 0.5rem;">✓ Curated Collection: Carefully selected applications ensuring quality and security</li>
+          <li style="margin-bottom: 0.5rem;">✓ User Rating System: Transparent feedback system helping users make informed decisions</li>
+          <li style="margin-bottom: 0.5rem;">✓ Developer Support: Platform for developers to showcase their applications</li>
+          <li style="margin-bottom: 0.5rem;">✓ Regular Updates: Continuous platform improvements and new feature additions</li>
+          <li style="margin-bottom: 0.5rem;">✓ Secure Downloads: Verified and safe application distribution</li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="color: #1f51ff;">Mission</h3>
+        <p>Our mission is to create a robust ecosystem where developers can share their innovations and users can discover quality applications that enhance their digital experience.</p>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="color: #1f51ff;">Stay Connected</h3>
+        <p>Follow us on our social media platforms to stay updated with the latest news and features!</p>
+        <a href="https://linktr.ee/Spaila?utm_source=linktree_admin_share" target="_blank" class="visit-btn" style="display: inline-block; margin-top: 10px;">Connect With Us</a>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="color: #1f51ff;">Updates</h3>
+        <p style="color: #1f51ff; font-weight: bold;">Stay Tuned!</p>
+        <p>SP-Store is constantly evolving with automatic updates and improvements! We regularly enhance your experience without interruption - new features and improvements are seamlessly integrated into the platform.</p>
+      </div>
+
+      <div>
+        <h3 style="color: #1f51ff;">Copyright Information</h3>
+        <p>© 2025 SP-Store by Spaila Soft. All rights reserved.</p>
+        <p>All trademarks and content remain the property of their respective owners.</p>
+      </div>
+    </div>
+  </div>
+  <div class="grid" id="appGrid">
+    <div class="loading-container">
+      <div class="loading-icon">
+        <div class="loading-circle"></div>
+        <div class="loading-inner">
+          <div class="loading-app"></div>
+        </div>
+      </div>
+      <div class="loading-dots">
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <img src="spaila-soft-logo.png" alt="Spaila Soft Logo" class="company-logo">
+    <div class="company-info">
+      <p>Powered by Spaila Soft</p>
+      <p>© 2025 SP-Store. All rights reserved.</p>
+      <p>Developed with ❤️ in South Africa</p>
+    </div>
+  </footer>
+
+  <!-- Modal -->
+  <div id="modal">
+    <div id="modalContent">
+      <span id="modalClose">&times;</span>
+      <img id="modalIcon" class="icon" alt="App Icon" />
+      <h2 id="modalName"></h2>
+      <p><strong>Developer:</strong> <span id="modalDeveloper"></span></p>
+      <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+      <p><strong>Description:</strong> <span id="modalDescription"></span></p>
+     <a   id="modalVideoLink"></a>
+      <div class="screenshots" id="modalScreenshots"></div>
+
+      <div id="modalPromoBanner"></div>
+      <p><strong>Promo Text:</strong> <span id="modalPromoText"></span></p>
+      <p><strong>Tags:</strong> <span id="modalTags"></span></p>
+      <p><strong>offline:</strong> <span id="modalWorksOffline"></span></p>
+      <a id="modalVisitBtn" class="visit-btn" href="#" target="_blank">Open App</a>
+      
+    </div>
+  </div>
+
+  <script>
+    const SHEET_URL = 'https://api.sheetbest.com/sheets/ba19964c-bf93-4bed-bca5-73427a97b4a2';
+    let approvedApps = [];
+
+    async function fetchApps() {
+      try {
+        const res = await fetch(SHEET_URL);
+        const data = await res.json();
+        approvedApps = data.filter(app => app.action === "Approved");
+        renderApps(approvedApps);
+      } catch (error) {
+        console.error("Error loading apps:", error);
+        document.getElementById('appGrid').innerHTML = `
+          <div class="loading-container">
+            <div class="loading-icon" style="animation: none;">
+              <div class="loading-inner" style="background: #fff5f5; border: 2px solid #ffcdd2;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="#ff5252">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+              </div>
+            </div>
+            <h3 style="color: #ff5252; margin: 20px 0 10px;">Failed to Load Apps</h3>
+            <p style="color: #666; margin-bottom: 20px;">Please check your connection and try again</p>
+            <button onclick="fetchApps()" class="visit-btn" style="background: #ff5252;">
+              Retry Loading
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function renderApps(apps) {
+      const grid = document.getElementById('appGrid');
+      grid.innerHTML = '';
+      if (apps.length === 0) {
+        grid.innerHTML = "<p>No matching apps found.</p>";
+        return;
+      }
+      // Sort by selected sort
+      let sortedApps = [...apps];
+      if (window.spstoreSort === 'top') {
+        sortedApps.sort((a, b) => (parseInt(b.rate||0) || 0) - (parseInt(a.rate||0) || 0));
+      } else if (window.spstoreSort === 'new') {
+        sortedApps.sort((a, b) => new Date(b.dateSubmitted || 0) - new Date(a.dateSubmitted || 0));
+      }
+      sortedApps.forEach(app => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        // Favorite button
+        const favBtn = document.createElement('button');
+        favBtn.className = 'fav-btn';
+        favBtn.innerHTML = isFaved(app) ? '★' : '☆';
+        if (isFaved(app)) favBtn.classList.add('faved');
+        favBtn.title = isFaved(app) ? 'Remove from favorites' : 'Add to favorites';
+        favBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleFav(app);
+          favBtn.innerHTML = isFaved(app) ? '★' : '☆';
+          favBtn.classList.toggle('faved', isFaved(app));
+          favBtn.title = isFaved(app) ? 'Remove from favorites' : 'Add to favorites';
+          showToast(isFaved(app) ? 'Added to favorites!' : 'Removed from favorites.');
+        };
+        card.appendChild(favBtn);
+        const icon = app.icon || 'https://via.placeholder.com/64';
+        card.innerHTML += `
+          <img src="${icon}" class="icon" alt="App Icon">
+          <span class="category-tag">${app.category || 'Uncategorized'}</span>
+          <h2>${app.name}</h2>
+          <p>By ${app.developerName || 'Unknown'}</p>
+          <p>${app.description || ''}</p>
+        `;
+        // Tags
+        if (app.tags) {
+          const tags = app.tags.split(',').map(t => t.trim()).filter(Boolean);
+          tags.forEach(tag => {
+            const tagEl = document.createElement('span');
+            tagEl.className = 'tag';
+            tagEl.textContent = tag;
+            card.appendChild(tagEl);
+          });
+        }
+        // --- RATING BAR ---
+        const rateContainer = document.createElement('div');
+        rateContainer.className = 'rate-bar-container';
+        // Progress bar
+        const rate = parseInt(app.rate || 0) || 0;
+        const maxRate = 100000000000;
+        let percent = Math.min(100, (rate / maxRate) * 100);
+        if (rate > 0 && percent < 1) percent = 1; // Always show a visible bar for any rate > 0
+        rateContainer.innerHTML = `
+          <div class="rate-bar-bg">
+            <div class="rate-bar" style="width:${percent}%; min-width:${rate>0?"8px":"0"};"></div>
+          </div>
+          <span class="rate-label">${rate.toLocaleString()} / 100B</span>
+          ${rate >= maxRate ? '<span class="perfect-tick">✔️</span>' : ''}
+        `;
+        // Rating buttons
+        const rateBtns = document.createElement('div');
+        rateBtns.className = 'rate-btns';
+        const ratedKey = `spstore-rated-${app.name}`;
+        const rated = localStorage.getItem(ratedKey);
+        const rateBtn = document.createElement('button');
+        rateBtn.className = 'rate-btn';
+        rateBtn.innerHTML = rated ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px;"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg> Rated' : '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px;"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg> Rate';
+        rateBtn.disabled = !!rated;
+        rateBtn.onclick = async (e) => {
+          e.stopPropagation();
+          if (!rated) {
+            // Save in localStorage that this app has been rated
+            localStorage.setItem(ratedKey, '1');
+            // Update Google Sheet
+            const newRate = (parseInt(app.rate || 0) + 1);
+            try {
+              await fetch(`${SHEET_URL}/name/${encodeURIComponent(app.name)}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rate: newRate })
+              });
+              app.rate = newRate.toString();
+              showToast('Thanks for rating! You can still rate other apps.');
+              renderApps(sortedApps);
+            } catch (err) {
+              // If the rating fails, remove it from localStorage so they can try again
+              localStorage.removeItem(ratedKey);
+              showToast('Error saving rating. Please try again.');
+            }
+          }
+        };
+        rateBtns.appendChild(rateBtn);
+        rateContainer.appendChild(rateBtns);
+        card.appendChild(rateContainer);
+        // --- END RATING BAR ---
+        // Download button
+        const downloadBtn = document.createElement('a');
+        downloadBtn.className = 'visit-btn';
+        downloadBtn.href = app.link || '#';
+        downloadBtn.target = '_blank';
+        downloadBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px;"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Download';
+        downloadBtn.onclick = (e) => { e.stopPropagation(); showToast('Redirecting to download...'); };
+        card.appendChild(downloadBtn);
+        // Banner/video highlight for top-rated
+        if (rate >= maxRate/1000 || (window.spstoreSort === 'top' && sortedApps[0] === app)) {
+          if (app.promoBanner) {
+            const banner = document.createElement('img');
+            banner.src = app.promoBanner;
+            banner.alt = 'Promo Banner';
+            banner.style = 'width:100%;margin:10px 0;border-radius:10px;box-shadow:0 2px 12px #1f51ff44;';
+            card.appendChild(banner);
+          }
+          if (app.videoUrl) {
+            const video = document.createElement('video');
+            video.src = app.videoUrl;
+            video.controls = true;
+            video.style = 'width:100%;margin:10px 0;border-radius:10px;box-shadow:0 2px 12px #1f51ff44;';
+            card.appendChild(video);
+          }
+        }
+        card.addEventListener('click', () => openModal(app));
+        grid.appendChild(card);
+      });
+    // --- GRID LAYOUT TOGGLE ---
+    // Use the same grid variable as above
+    function setGridCols(cols) {
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(220px, 1fr))`;
+      document.querySelectorAll('.grid-layout-toggle button').forEach(btn => btn.classList.remove('active'));
+      if (cols === 2) document.getElementById('gridCols2').classList.add('active');
+      if (cols === 3) document.getElementById('gridCols3').classList.add('active');
+      if (cols === 4) document.getElementById('gridCols4').classList.add('active');
+      localStorage.setItem('spstore-grid-cols', cols);
+    }
+    document.getElementById('gridCols2').onclick = () => setGridCols(2);
+    document.getElementById('gridCols3').onclick = () => setGridCols(3);
+    document.getElementById('gridCols4').onclick = () => setGridCols(4);
+    setGridCols(parseInt(localStorage.getItem('spstore-grid-cols')) || 3);
+    // --- SORT TOGGLE ---
+    window.spstoreSort = 'new';
+    document.getElementById('sortNew').onclick = () => { window.spstoreSort = 'new'; renderApps(approvedApps); document.getElementById('sortNew').classList.add('active'); document.getElementById('sortTop').classList.remove('active'); };
+    document.getElementById('sortTop').onclick = () => { window.spstoreSort = 'top'; renderApps(approvedApps); document.getElementById('sortTop').classList.add('active'); document.getElementById('sortNew').classList.remove('active'); };
+    document.getElementById('sortNew').classList.add('active');
+// --- FAVORITES FEATURE ---
+function getFavs() {
+  return JSON.parse(localStorage.getItem('spstore-favs') || '[]');
+}
+function isFaved(app) {
+  return getFavs().some(a => a.name === app.name);
+}
+function toggleFav(app) {
+  let favs = getFavs();
+  if (isFaved(app)) {
+    favs = favs.filter(a => a.name !== app.name);
+  } else {
+    favs.push(app);
+  }
+  localStorage.setItem('spstore-favs', JSON.stringify(favs));
+}
+
+// --- TOAST NOTIFICATION ---
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 2000);
+}
+
+// --- THEME TOGGLE ---
+const themeBtn = document.getElementById('themeToggle');
+function setTheme(mode) {
+  if (mode === 'dark') {
+    document.body.classList.add('dark');
+    themeBtn.classList.add('dark');
+    themeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px;"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.79-1.41-1.41-1.79 1.79z"/></svg> Light';
+    localStorage.setItem('spstore-theme', 'dark');
+  } else {
+    document.body.classList.remove('dark');
+    themeBtn.classList.remove('dark');
+    themeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px;"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg> Dark';
+    localStorage.setItem('spstore-theme', 'light');
+  }
+}
+themeBtn.onclick = () => setTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+setTheme(localStorage.getItem('spstore-theme') || 'light');
+
+// --- INSTALL PWA BUTTON (if supported) ---
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBtn();
+});
+function showInstallBtn() {
+  if (!document.getElementById('installBtn')) {
+    const btn = document.createElement('button');
+    btn.id = 'installBtn';
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px;"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Install SP-Store';
+    btn.className = 'theme-toggle';
+    btn.style.top = '60px';
+    btn.onclick = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') showToast('SP-Store installed!');
+        deferredPrompt = null;
+        btn.remove();
+      }
+    };
+    document.body.appendChild(btn);
+  }
+}
+    }
+
+function openModal(app) {
+  document.getElementById('modalIcon').src = app.icon || 'https://via.placeholder.com/80';
+  document.getElementById('modalName').textContent = app.name;
+  document.getElementById('modalDeveloper').textContent = app.developerName || 'Unknown';
+  document.getElementById('modalEmail').textContent = app.email || 'N/A';
+  // Add category to modal
+  const categorySpan = document.createElement('span');
+  categorySpan.className = 'category-tag';
+  categorySpan.style.position = 'static';
+  categorySpan.style.marginLeft = '8px';
+  categorySpan.textContent = app.category || 'Uncategorized';
+  document.getElementById('modalName').appendChild(categorySpan);
+  document.getElementById('modalDescription').textContent = app.description || '';
+  document.getElementById('modalPromoText').textContent = app.promoText || '';
+  document.getElementById('modalTags').textContent = app.tags || '';
+  document.getElementById('modalWorksOffline').textContent = app.worksOffline || 'Unknown';
+
+  // Screenshots
+  const screenshotsContainer = document.getElementById('modalScreenshots');
+  screenshotsContainer.innerHTML = '';
+  [app.screenshot1, app.screenshot2, app.screenshot3].forEach(url => {
+    if (url) {
+      const img = document.createElement('img');
+      img.src = url.trim();
+      img.alt = 'Screenshot';
+      img.onerror = () => img.src = 'https://via.placeholder.com/150?text=No+Image';
+      screenshotsContainer.appendChild(img);
+    }
+  });
+
+  // Promo banner
+  const promoBannerContainer = document.getElementById('modalPromoBanner');
+  if (app.promoBanner) {
+    promoBannerContainer.innerHTML = `<img src="${app.promoBanner}" 
+      alt="Promo Banner" 
+      style="max-width: 100%; margin: 1rem 0;" 
+      onerror="this.src='https://via.placeholder.com/600x200?text=No+Banner'">`;
+  } else {
+    promoBannerContainer.innerHTML = '';
+  }
+
+  // Video URL - embed instead of just link
+  const videoLinkContainer = document.getElementById('modalVideoLink');
+  if (app.videoUrl) {
+    if (app.videoUrl.includes("youtube.com") || app.videoUrl.includes("youtu.be")) {
+      // YouTube embed
+      let videoId = app.videoUrl.split('v=')[1] || app.videoUrl.split('/').pop();
+      videoId = videoId.split('&')[0];
+      videoLinkContainer.innerHTML = `
+        <iframe width="100%" height="315"
+          src="https://www.youtube.com/embed/${videoId}"
+          frameborder="0" allowfullscreen>
+        </iframe>`;
+    } else {
+      // Direct MP4 file
+      videoLinkContainer.innerHTML = `
+        <video controls width="100%">
+          <source src="${app.videoUrl}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>`;
+    }
+  } else {
+    videoLinkContainer.innerHTML = '';
+  }
+
+  // Visit app link
+  const visitBtn = document.getElementById('modalVisitBtn');
+  visitBtn.href = app.link || '#';
+
+  // Show modal
+  document.getElementById('modal').style.display = 'flex';
+}
+
+    // Close modal when clicking the X button or outside modal content
+    document.getElementById('modalClose').addEventListener('click', () => {
+      document.getElementById('modal').style.display = 'none';
+    });
+
+    document.getElementById('modal').addEventListener('click', e => {
+      if (e.target === document.getElementById('modal')) {
+        document.getElementById('modal').style.display = 'none';
+      }
+    });
+
+
+    // Search and filter functionality
+    const searchInput = document.getElementById('searchInput');
+    const filterBtn = document.getElementById('filterBtn');
+    const categoryDropdown = document.getElementById('categoryDropdown');
+    const clearBtn = document.getElementById('clearSearch');
+    let selectedCategory = '';
+    
+    function filterApps() {
+      const query = searchInput.value.toLowerCase();
+      clearBtn.style.display = searchInput.value ? 'block' : 'none';
+      
+      const filtered = approvedApps.filter(app => {
+        const matchesSearch = !query || 
+          (app.name && app.name.toLowerCase().includes(query)) ||
+          (app.developerName && app.developerName.toLowerCase().includes(query)) ||
+          (app.description && app.description.toLowerCase().includes(query)) ||
+          (app.category && app.category.toLowerCase().includes(query));
+          
+        const matchesCategory = !selectedCategory || 
+          (app.category && app.category === selectedCategory);
+          
+        return matchesSearch && matchesCategory;
+      });
+      
+      renderApps(filtered);
+    }
+
+    // Category filter functionality
+    filterBtn.addEventListener('click', () => {
+      categoryDropdown.style.display = categoryDropdown.style.display === 'none' ? 'block' : 'none';
+      categoryDropdown.classList.toggle('show');
+      filterBtn.classList.toggle('active');
+    });
+
+    document.querySelectorAll('.category-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const value = item.dataset.value;
+        selectedCategory = value;
+        document.querySelectorAll('.category-item').forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+        categoryDropdown.style.display = 'none';
+        categoryDropdown.classList.remove('show');
+        filterBtn.classList.remove('active');
+        filterApps();
+      });
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.filter-btn') && !e.target.closest('.category-dropdown')) {
+        categoryDropdown.style.display = 'none';
+        categoryDropdown.classList.remove('show');
+        filterBtn.classList.remove('active');
+      }
+    });
+    
+    searchInput.addEventListener('input', filterApps);
+    clearBtn.addEventListener('click', function() {
+      searchInput.value = '';
+      clearBtn.style.display = 'none';
+      renderApps(approvedApps);
+      searchInput.focus();
+    });
+
+    // About Modal functionality
+    const aboutBtn = document.getElementById('aboutBtn');
+    const aboutModal = document.getElementById('aboutModal');
+
+    aboutBtn.onclick = () => {
+      aboutModal.style.display = 'flex';
+    };
+
+    // Close about modal when clicking outside
+    aboutModal.addEventListener('click', e => {
+      if (e.target === aboutModal) {
+        aboutModal.style.display = 'none';
+      }
+    });
+
+    // Fetch apps on load
+    fetchApps();
+  </script>
+
+</body>
+</html>

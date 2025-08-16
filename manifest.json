@@ -1,0 +1,43 @@
+{
+  "name": "SP-Store",
+  "short_name": "SP-Store",
+  "description": "Download Apps & More - A cutting-edge application distribution platform by Spaila Soft",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f0f0f0",
+  "theme_color": "#1f51ff",
+  "icons": [
+    {
+      "src": "icons/app.logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "orientation": "any",
+  "categories": ["utilities", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Top Rated Apps",
+      "url": "/index.html?sort=top",
+      "icons": [{ "src": "icons/top-rated.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Newest Apps",
+      "url": "/index.html?sort=new",
+      "icons": [{ "src": "icons/new-apps.png", "sizes": "96x96" }]
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "scope": "/",
+  "lang": "en",
+  "dir": "ltr"
+}
